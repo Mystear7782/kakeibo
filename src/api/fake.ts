@@ -140,7 +140,7 @@ export function createFakeApi(): Api {
     return date >= f.tracking_from ? [date] : []
   }
 
-  return {
+  const api: Api = {
     async ensureDefaultCategories() {},
 
     listCategories: () => delay(categories),
@@ -225,4 +225,29 @@ export function createFakeApi(): Api {
       return delay(rows.sort((a, b) => a.name.localeCompare(b.name, 'ja')))
     },
   }
+
+  return instrument(api)
+}
+
+// 画面の確認用: 呼び出し回数の記録(window.__fakeApiCalls)、遅延(window.__fakeApiDelay, ミリ秒)、
+// 失敗(window.__fakeApiFail = true)を、ブラウザのコンソールから操作できるようにする
+type FakeWindow = Window & {
+  __fakeApiCalls?: Record<string, number>
+  __fakeApiDelay?: number
+  __fakeApiFail?: boolean
+}
+
+function instrument(api: Api): Api {
+  const w = window as FakeWindow
+  w.__fakeApiCalls = {}
+  const wrapped = {} as Record<string, unknown>
+  for (const [name, fn] of Object.entries(api)) {
+    wrapped[name] = async (...args: unknown[]) => {
+      w.__fakeApiCalls![name] = (w.__fakeApiCalls![name] ?? 0) + 1
+      if (w.__fakeApiDelay) await new Promise((r) => setTimeout(r, w.__fakeApiDelay))
+      if (w.__fakeApiFail) throw new Error('fake api failure')
+      return (fn as (...a: unknown[]) => unknown)(...args)
+    }
+  }
+  return wrapped as unknown as Api
 }

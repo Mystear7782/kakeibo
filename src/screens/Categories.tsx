@@ -14,7 +14,7 @@ type PanelProps = {
 
 /** 1種類ぶんの費目の追加・名前変更・並び替え・非表示。モバイル版は種類を切り替えて1つ、PC版は4つ並べて使う */
 export function CategoryPanel({ kind, showTitle = false }: PanelProps) {
-  const { categories, changed, notify } = useApp()
+  const { categories, invalidate, notify } = useApp()
   const [name, setName] = useState('')
   const [editing, setEditing] = useState<Category | null>(null)
   const [busy, setBusy] = useState(false)
@@ -39,7 +39,7 @@ export function CategoryPanel({ kind, showTitle = false }: PanelProps) {
     try {
       await action()
       if (done) notify(done)
-      changed()
+      invalidate.categories()
     } catch {
       notify(failed)
     } finally {

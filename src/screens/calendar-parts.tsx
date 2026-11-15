@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
-import { api } from '../api'
-import { dateOf, daysInMonth, firstWeekday, monthEnd, monthStart } from '../lib/date'
+import { useQuery } from '@tanstack/react-query'
+import { useMemo } from 'react'
+import { dateOf, daysInMonth, firstWeekday } from '../lib/date'
 import { num, yen } from '../lib/format'
 import {
   PAY_LABELS,
@@ -9,6 +9,8 @@ import {
   type ScheduleRow,
   type Transaction,
 } from '../lib/model'
+import { useErrorToast } from '../lib/useErrorToast'
+import { monthScheduleQuery, monthTransactionsQuery } from '../queries'
 import { useApp } from '../state'
 import { COLORS } from '../ui'
 import { txAmountText, txColor } from './Entry'
@@ -16,28 +18,32 @@ import { txAmountText, txColor } from './Entry'
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土']
 const MUTED = '#a6adb8'
 
-/** 月の明細と未記録の固定費を読み込み、集計する。明細や固定費が変わると読み直す */
+const NO_TRANSACTIONS: Transaction[] = []
+const NO_SCHEDULE: ScheduleRow[] = []
+
+/**
+ * 月の明細と未記録の固定費を読み込み、集計する。
+ * 月ごとにキャッシュするので、一度開いた月はすぐ表示し、裏で読み直して差し替える。
+ * データは月ごとのキーで持つため、月を移動している間に前の月のデータが混ざることはない。
+ */
 export function useMonthData(month: string) {
-  const { version, notify } = useApp()
-  const [transactions, setTransactions] = useState<Transaction[]>([])
-  const [schedule, setSchedule] = useState<ScheduleRow[]>([])
+  const { notify } = useApp()
+  const tx = useQuery(monthTransactionsQuery(month))
+  const schedule = useQuery(monthScheduleQuery(month))
 
-  useEffect(() => {
-    let live = true
-    Promise.all([api.listTransactions(monthStart(month), monthEnd(month)), api.getMonthSchedule(month)])
-      .then(([tx, rows]) => {
-        if (!live) return
-        setTransactions(tx)
-        setSchedule(rows)
-      })
-      .catch(() => live && notify('カレンダーを読み込めませんでした'))
-    return () => {
-      live = false
-    }
-  }, [month, version, notify])
+  useErrorToast(
+    tx.isError || schedule.isError,
+    Math.max(tx.errorUpdatedAt, schedule.errorUpdatedAt),
+    'カレンダーを読み込めませんでした',
+    notify,
+  )
 
-  const summary = useMemo(() => buildCalendar(transactions, schedule), [transactions, schedule])
-  return { transactions, schedule, summary }
+  const transactions = tx.data ?? NO_TRANSACTIONS
+  const rows = schedule.data ?? NO_SCHEDULE
+  const summary = useMemo(() => buildCalendar(transactions, rows), [transactions, rows])
+  // この月のデータが、まだ一度も届いていない（キャッシュがない）間だけ true
+  const loading = tx.isPending || schedule.isPending
+  return { transactions, schedule: rows, summary, loading }
 }
 
 type MonthCalendarProps = {
@@ -111,11 +117,13 @@ type DayDetailProps = {
   day: number
   transactions: Transaction[]
   schedule: ScheduleRow[]
+  /** この月のデータを初めて読み込んでいる間 */
+  loading?: boolean
   onEditTransaction: (t: Transaction) => void
   onEditSchedule: (row: ScheduleRow) => void
 }
 
-export function DayDetail({ month, day, transactions, schedule, onEditTransaction, onEditSchedule }: DayDetailProps) {
+export function DayDetail({ month, day, transactions, schedule, loading, onEditTransaction, onEditSchedule }: DayDetailProps) {
   const { categories } = useApp()
   const catName = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories])
   const m = Number(month.slice(5, 7))
@@ -130,7 +138,11 @@ export function DayDetail({ month, day, transactions, schedule, onEditTransactio
       <h2>
         {m}月{shownDay}日の内訳
       </h2>
-      {empty && <p className="empty">この日の記録はありません</p>}
+      {loading ? (
+        <p className="empty">読み込み中…</p>
+      ) : (
+        empty && <p className="empty">この日の記録はありません</p>
+      )}
       {dayTx.map((t) => (
         <button key={t.id} type="button" className="row-item" onClick={() => onEditTransaction(t)}>
           <span className="row-main">

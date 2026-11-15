@@ -15,8 +15,10 @@ const MUTED = '#a6adb8'
 export function CalendarScreen({ onEditTransaction, onEditSchedule }: Props) {
   const { cal } = useApp()
   const { month, day } = cal
-  const { transactions, schedule, summary } = useMonthData(month)
+  const { transactions, schedule, summary, loading } = useMonthData(month)
   const [y, m] = month.split('-').map(Number)
+  // この月を初めて開いて、データが届くまでの間は、0円ではなく「—」を出す
+  const money = (n: number) => (loading ? '—' : yen(n))
 
   const shift = (delta: number) => {
     const next = shiftedSelection(month, delta)
@@ -43,22 +45,22 @@ export function CalendarScreen({ onEditTransaction, onEditSchedule }: Props) {
       <Scroll gap={10}>
         <div className="card card-compact">
           <div className="card-label">月の支払い(予定を含む)</div>
-          <div className="card-big card-big-sm">{yen(summary.paid + summary.planned)}</div>
+          <div className="card-big card-big-sm">{money(summary.paid + summary.planned)}</div>
           <div className="stats">
             <div>
               <span className="card-label">支払い済み</span>
-              <span className="stat-value">{yen(summary.paid)}</span>
+              <span className="stat-value">{money(summary.paid)}</span>
             </div>
             <div>
               <span className="card-label">これから</span>
               <span className="stat-value" style={{ color: MUTED }}>
-                {yen(summary.planned)}
+                {money(summary.planned)}
               </span>
             </div>
             <div>
               <span className="card-label">収入</span>
               <span className="stat-value" style={{ color: COLORS.income }}>
-                {yen(summary.income)}
+                {money(summary.income)}
               </span>
             </div>
           </div>
@@ -77,6 +79,7 @@ export function CalendarScreen({ onEditTransaction, onEditSchedule }: Props) {
           day={day}
           transactions={transactions}
           schedule={schedule}
+          loading={loading}
           onEditTransaction={onEditTransaction}
           onEditSchedule={onEditSchedule}
         />

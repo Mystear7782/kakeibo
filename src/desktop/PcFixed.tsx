@@ -23,7 +23,7 @@ type Props = {
 
 /** PC版の固定費ページ。左に一覧表、右に編集フォーム */
 export function PcFixed({ selection, onSelect }: Props) {
-  const { fixedCosts, categories, changed, fixedFilter, setFixedFilter } = useApp()
+  const { fixedCosts, categories, invalidate, fixedFilter, setFixedFilter } = useApp()
   const thisMonth = monthOf(todayJst())
   const catName = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories])
   const shown = filterFixed(fixedCosts, fixedFilter)
@@ -121,7 +121,7 @@ export function PcFixed({ selection, onSelect }: Props) {
           fixed={current}
           subscriptionPreset={false}
           onDone={(result) => {
-            changed()
+            invalidate.fixedCosts()
             // 登録と削除のあとは空のフォームに戻す。更新のあとは同じ行を開いたままにする
             if (result !== 'updated') onSelect(null)
           }}

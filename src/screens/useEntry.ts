@@ -15,7 +15,7 @@ export const accentOf = (type: TxType): string => COLORS[type]
 
 /** 入力フォームの状態と操作。モバイル版とPC版の入力フォームが共有する */
 export function useEntry() {
-  const { categories, entry, notify, changed } = useApp()
+  const { categories, entry, notify, invalidate } = useApp()
   const { draft: d, patch } = entry
   const [busy, setBusy] = useState(false)
 
@@ -61,7 +61,8 @@ export function useEntry() {
       await api.saveTransaction(input, d.editing?.id)
       notify(d.editing ? '更新しました' : '登録しました')
       entry.reset()
-      changed()
+      // 日付の月を変えて更新したときは、変更前と変更後の両方の月を読み直す
+      invalidate.transactions([d.editing?.occurred_on, d.date])
     } catch {
       notify('保存できませんでした')
     } finally {
@@ -77,7 +78,7 @@ export function useEntry() {
       await api.deleteTransaction(d.editing.id)
       notify('削除しました')
       entry.reset()
-      changed()
+      invalidate.transactions([d.editing.occurred_on])
     } catch {
       notify('削除できませんでした')
     } finally {

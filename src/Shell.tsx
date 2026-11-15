@@ -15,7 +15,7 @@ type FixedTarget = { fixed: FixedCost | null; subscription: boolean; key: number
 
 /** モバイル版の外枠（下タブ）。データと入力中の状態は AppProvider が持つ */
 export function Shell() {
-  const { toast, entry, changed, fixedCosts } = useApp()
+  const { toast, entry, invalidate, fixedCosts } = useApp()
   const [screen, setScreen] = useState<Screen>('entry')
   const [fixedTarget, setFixedTarget] = useState<FixedTarget | null>(null)
   const [catKind, setCatKind] = useState<CatKind>('expense')
@@ -64,7 +64,7 @@ export function Shell() {
             subscriptionPreset={fixedTarget.subscription}
             onBack={() => setScreen(fixedTarget.back)}
             onSaved={() => {
-              changed()
+              invalidate.fixedCosts()
               setScreen(fixedTarget.back)
             }}
             onOpenCategories={openCategories}

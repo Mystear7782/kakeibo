@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
-import { api } from '../api'
+import { useQuery } from '@tanstack/react-query'
+import { useMemo, type CSSProperties } from 'react'
 import { MAX_DATE, MIN_DATE, shortDate } from '../lib/date'
 import { digitsOnly, num, yen } from '../lib/format'
 import {
@@ -10,6 +10,8 @@ import {
   type Transaction,
   type TxType,
 } from '../lib/model'
+import { useErrorToast } from '../lib/useErrorToast'
+import { recentQuery } from '../queries'
 import { useApp } from '../state'
 import { Chip, Footer, Header, Screen, Scroll } from '../ui'
 import { accentOf, useEntry } from './useEntry'
@@ -28,24 +30,17 @@ export function txAmountText(t: Transaction): string {
 export const txColor = (t: Pick<Transaction, 'type'>): string =>
   t.type === 'income' ? '#8cc8ff' : t.type === 'transfer' ? '#a6adb8' : '#f2f3f5'
 
+const NO_RECENT: Transaction[] = []
+
 export function EntryScreen({ onOpenCategories }: Props) {
-  const { categories, version, notify } = useApp()
+  const { categories, notify } = useApp()
   const e = useEntry()
   const { draft: d, patch } = e
-  const [recent, setRecent] = useState<Transaction[]>([])
+  const recentQ = useQuery(recentQuery())
+  useErrorToast(recentQ.isError, recentQ.errorUpdatedAt, '明細を読み込めませんでした', notify)
+  const recent = recentQ.data ?? NO_RECENT
 
   const catName = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories])
-
-  useEffect(() => {
-    let live = true
-    api
-      .listRecentTransactions(5)
-      .then((rows) => live && setRecent(rows))
-      .catch(() => live && notify('明細を読み込めませんでした'))
-    return () => {
-      live = false
-    }
-  }, [version, notify])
 
   const btnStyle = { '--c': e.accent } as CSSProperties
 

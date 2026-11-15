@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-import { api } from '../api'
+import { useQuery } from '@tanstack/react-query'
 import { todayJst, yearOf } from '../lib/date'
 import { num, yen } from '../lib/format'
 import {
@@ -8,27 +7,21 @@ import {
   type FixedCost,
   type SubscriptionRow,
 } from '../lib/model'
+import { useErrorToast } from '../lib/useErrorToast'
+import { subscriptionQuery } from '../queries'
 import { useApp } from '../state'
 import { COLORS, Header, Screen, Scroll } from '../ui'
 
-/** サブスクの一覧と金額を読み込む。明細や固定費が変わると読み直す */
+/**
+ * サブスクの一覧と金額を読み込む。年ごとにキャッシュするので、一度開いたあとはすぐ表示し、
+ * 裏で読み直して差し替える。rows が null の間は、まだ一度も届いていない
+ */
 export function useSubscriptionRows() {
-  const { version, notify } = useApp()
-  const [rows, setRows] = useState<SubscriptionRow[] | null>(null)
+  const { notify } = useApp()
   const year = yearOf(todayJst())
-
-  useEffect(() => {
-    let live = true
-    api
-      .getSubscriptionSummary(year)
-      .then((data) => live && setRows(data))
-      .catch(() => live && notify('サブスクを読み込めませんでした'))
-    return () => {
-      live = false
-    }
-  }, [year, version, notify])
-
-  return { rows, year }
+  const q = useQuery(subscriptionQuery(year))
+  useErrorToast(q.isError, q.errorUpdatedAt, 'サブスクを読み込めませんでした', notify)
+  return { rows: q.data ?? null, year }
 }
 
 type BodyProps = {

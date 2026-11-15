@@ -17,7 +17,9 @@ const MUTED = '#a6adb8'
 export function PcHome({ onEditFixed, onOpenCategories }: Props) {
   const { cal, entry } = useApp()
   const { month, day } = cal
-  const { transactions, schedule, summary } = useMonthData(month)
+  const { transactions, schedule, summary, loading } = useMonthData(month)
+  // この月を初めて開いて、データが届くまでの間は、0円ではなく「—」を出す
+  const money = (n: number) => (loading ? '—' : yen(n))
   const today = todayJst()
   const [y, m] = month.split('-').map(Number)
 
@@ -35,11 +37,11 @@ export function PcHome({ onEditFixed, onOpenCategories }: Props) {
   }
 
   const stats = [
-    { label: '月の支払い(予定を含む)', value: yen(summary.paid + summary.planned), color: '#f2f3f5' },
-    { label: '支払い済み', value: yen(summary.paid), color: '#f2f3f5' },
-    { label: 'これから', value: yen(summary.planned), color: MUTED },
-    { label: '収入', value: yen(summary.income), color: COLORS.income },
-    { label: '振替/投資', value: yen(summary.transfer), color: COLORS.transfer },
+    { label: '月の支払い(予定を含む)', value: money(summary.paid + summary.planned), color: '#f2f3f5' },
+    { label: '支払い済み', value: money(summary.paid), color: '#f2f3f5' },
+    { label: 'これから', value: money(summary.planned), color: MUTED },
+    { label: '収入', value: money(summary.income), color: COLORS.income },
+    { label: '振替/投資', value: money(summary.transfer), color: COLORS.transfer },
   ]
 
   return (
@@ -100,6 +102,7 @@ export function PcHome({ onEditFixed, onOpenCategories }: Props) {
             day={day}
             transactions={transactions}
             schedule={schedule}
+            loading={loading}
             onEditTransaction={entry.startEdit}
             onEditSchedule={(row: ScheduleRow) => onEditFixed(row.fixed_cost_id)}
           />

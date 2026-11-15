@@ -11,7 +11,7 @@ type Props = {
 
 /** PC版のサブスクページ。左に一覧と合計、右に編集フォーム */
 export function PcSubscription({ selection, onSelect }: Props) {
-  const { fixedCosts, changed } = useApp()
+  const { fixedCosts, invalidate } = useApp()
   const { rows, year } = useSubscriptionRows()
   const current = fixedCosts.find((f) => f.id === selection.id) ?? null
 
@@ -33,7 +33,7 @@ export function PcSubscription({ selection, onSelect }: Props) {
           fixed={current}
           subscriptionPreset
           onDone={(result) => {
-            changed()
+            invalidate.fixedCosts()
             if (result !== 'updated') onSelect(null)
           }}
         />
