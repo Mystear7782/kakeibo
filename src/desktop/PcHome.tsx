@@ -11,7 +11,7 @@ type Props = {
   onOpenCategories: () => void
 }
 
-const MUTED = '#a6adb8'
+const MUTED = 'var(--muted)'
 
 /** PC版のホーム。集計、カレンダー、入力フォーム、選択日の内訳を1画面に出す */
 export function PcHome({ onEditFixed, onOpenCategories }: Props) {
@@ -37,8 +37,8 @@ export function PcHome({ onEditFixed, onOpenCategories }: Props) {
   }
 
   const stats = [
-    { label: '月の支払い(予定を含む)', value: money(summary.paid + summary.planned), color: '#f2f3f5' },
-    { label: '支払い済み', value: money(summary.paid), color: '#f2f3f5' },
+    { label: '月の支払い(予定を含む)', value: money(summary.paid + summary.planned), color: 'var(--text)' },
+    { label: '支払い済み', value: money(summary.paid), color: 'var(--text)' },
     { label: 'これから', value: money(summary.planned), color: MUTED },
     { label: '収入', value: money(summary.income), color: COLORS.income },
     { label: '振替/投資', value: money(summary.transfer), color: COLORS.transfer },

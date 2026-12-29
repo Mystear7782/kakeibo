@@ -28,7 +28,7 @@ export function txAmountText(t: Transaction): string {
 }
 
 export const txColor = (t: Pick<Transaction, 'type'>): string =>
-  t.type === 'income' ? '#8cc8ff' : t.type === 'transfer' ? '#a6adb8' : '#f2f3f5'
+  t.type === 'income' ? 'var(--income)' : t.type === 'transfer' ? 'var(--muted)' : 'var(--text)'
 
 const NO_RECENT: Transaction[] = []
 

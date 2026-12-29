@@ -10,7 +10,7 @@ type Props = {
   onEditSchedule: (row: ScheduleRow) => void
 }
 
-const MUTED = '#a6adb8'
+const MUTED = 'var(--muted)'
 
 export function CalendarScreen({ onEditTransaction, onEditSchedule }: Props) {
   const { cal } = useApp()

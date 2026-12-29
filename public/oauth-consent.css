@@ -1,25 +1,24 @@
-/* OAuth同意画面のスタイル。既存アプリ(style.css)と同じ配色・フォント・ダークテーマ。
-   style.css には依存させない（アプリ側の変更で同意画面が壊れないように、必要な変数だけ複製）。 */
+/* OAuth同意画面のスタイル。アプリ(src/styles.css)と同じく Apple の指針の配色とシステムフォントで、
+   端末のライト/ダーク設定に従う。アプリ側には依存させない（必要な変数だけ複製）。 */
 :root{
-  --font:'Noto Sans JP',sans-serif;
-  --bg:#f5f6f7;--bg3:#f1f2f4;--surface:#ffffff;
-  --border:#e0e3e8;--border2:#c8cdd6;
-  --text:#111827;--text2:#374151;--text3:#6b7280;
-  --accent:#0ea5e9;--accent-t:#0369a1;
-  --red:#dc2626;--red-bg:#fee2e2;--red-t:#991b1b;
-  --amber-bg:#fef3c7;--amber-t:#92400e;
-  --shadow:0 4px 14px rgba(17,24,39,.09),0 2px 4px rgba(17,24,39,.05);
-  --r:14px;--r-sm:10px;
+  color-scheme:light dark;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI','Hiragino Sans','Yu Gothic UI',Meiryo,sans-serif;
+  --bg:#f2f2f7;--bg3:rgba(120,120,128,.12);--surface:#fff;
+  --border:rgba(60,60,67,.18);--border2:rgba(60,60,67,.29);
+  --text:#000;--text2:#3a3a3c;--text3:#636366;
+  --accent:rgb(184,76,0);--accent-t:rgb(184,76,0);--on-accent:#fff;
+  --red-bg:rgba(215,0,35,.1);--red-t:rgb(190,0,30);
+  --amber-bg:rgba(197,83,0,.1);--amber-t:rgb(150,62,0);
+  --r:20px;--r-sm:14px;
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --bg:#0f1117;--bg3:#1f2229;--surface:#1a1d23;
-    --border:#252930;--border2:#333840;
-    --text:#f9fafb;--text2:#9ca3af;--text3:#6b7280;
-    --accent:#38bdf8;--accent-t:#7dd3fc;
-    --red:#f87171;--red-bg:#450a0a;--red-t:#fca5a5;
-    --amber-bg:#1c1001;--amber-t:#fde68a;
-    --shadow:0 4px 14px rgba(0,0,0,.4);
+    --bg:#000;--bg3:rgba(118,118,128,.24);--surface:#1c1c1e;
+    --border:rgba(84,84,88,.65);--border2:rgba(84,84,88,.8);
+    --text:#fff;--text2:#d1d1d6;--text3:#a1a1a9;
+    --accent:rgb(255,146,48);--accent-t:rgb(255,160,86);--on-accent:#000;
+    --red-bg:rgba(255,105,97,.18);--red-t:rgb(255,140,134);
+    --amber-bg:rgba(255,146,48,.16);--amber-t:rgb(255,180,110);
   }
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -29,8 +28,8 @@ body{padding:calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-are
 .oc-wrap{max-width:420px;margin:0 auto}
 .oc-logo{font-size:20px;font-weight:700;text-align:center;margin-bottom:16px}
 .oc-logo span{opacity:.65;font-weight:400}
-.oc-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
-.oc-title{font-size:18px;font-weight:700;margin-bottom:10px}
+.oc-card{background:var(--surface);border-radius:var(--r);padding:20px}
+.oc-title{font-size:22px;font-weight:700;margin-bottom:10px}
 .oc-lead{font-size:14px;line-height:1.7;color:var(--text2);margin-bottom:14px;word-break:break-word}
 .oc-lead strong{color:var(--text)}
 .oc-muted{font-size:13px;color:var(--text3);line-height:1.6}
@@ -41,13 +40,13 @@ body{padding:calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-are
 .oc-warn{font-size:13px;line-height:1.7;background:var(--amber-bg);color:var(--amber-t);border-radius:var(--r-sm);padding:10px 12px;margin-bottom:14px}
 .oc-error{font-size:13px;line-height:1.6;background:var(--red-bg);color:var(--red-t);border-radius:var(--r-sm);padding:10px 12px;margin:12px 0}
 .oc-label{display:block;font-size:12px;font-weight:500;color:var(--text2);margin:14px 0 6px}
-.oc-input{width:100%;background:var(--bg3);border:1.5px solid var(--border);color:var(--text);font-family:var(--font);font-size:16px;padding:11px 14px;border-radius:var(--r-sm);outline:none}
-.oc-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(14,165,233,.12)}
+.oc-input{width:100%;background:var(--bg3);border:1.5px solid transparent;color:var(--text);font-family:var(--font);font-size:17px;padding:11px 14px;border-radius:var(--r-sm);outline:none}
+.oc-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--bg3)}
 .oc-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.oc-btn{width:100%;padding:13px;border-radius:var(--r-sm);font-family:var(--font);font-size:15px;font-weight:700;border:1.5px solid transparent;cursor:pointer;margin-top:6px}
+.oc-btn{width:100%;min-height:50px;padding:13px;border-radius:999px;font-family:var(--font);font-size:17px;font-weight:600;border:0;cursor:pointer;margin-top:6px}
 .oc-btn:disabled{opacity:.55;cursor:default}
-.oc-btn-primary{background:var(--accent);color:#fff}
-.oc-btn-secondary{background:transparent;color:var(--text2);border-color:var(--border2)}
+.oc-btn-primary{background:var(--accent);color:var(--on-accent)}
+.oc-btn-secondary{background:var(--bg3);color:var(--text)}
 .oc-link{background:none;border:0;color:var(--accent-t);font:inherit;text-decoration:underline;cursor:pointer;padding:0 2px}
 .oc-spinner{width:28px;height:28px;margin:8px auto 12px;border-radius:50%;border:3px solid var(--border2);border-top-color:var(--accent);animation:oc-spin .8s linear infinite}
 .oc-card #oc-loading,#oc-loading{text-align:center}

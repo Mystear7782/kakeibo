@@ -1,9 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react'
 
 export const COLORS = {
-  expense: '#ffb27a',
-  income: '#8cc8ff',
-  transfer: '#c9ced6',
+  expense: 'var(--expense)',
+  income: 'var(--income)',
+  transfer: 'var(--transfer)',
 }
 
 type ChipProps = {

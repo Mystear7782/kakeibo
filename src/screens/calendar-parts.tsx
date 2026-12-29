@@ -16,7 +16,7 @@ import { COLORS } from '../ui'
 import { txAmountText, txColor } from './Entry'
 
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土']
-const MUTED = '#a6adb8'
+const MUTED = 'var(--muted)'
 
 const NO_TRANSACTIONS: Transaction[] = []
 const NO_SCHEDULE: ScheduleRow[] = []
@@ -93,7 +93,7 @@ export function MonthCalendar({ month, day, today, summary, onPick, variant = 'm
                 </>
               ) : (
                 <>
-                  <span className="cal-pay" style={{ color: st?.paid ? '#f2f3f5' : MUTED }}>
+                  <span className="cal-pay" style={{ color: st?.paid ? 'var(--text)' : MUTED }}>
                     {pay ? num(pay) : ''}
                   </span>
                   <span className="cal-income">{st?.income ? `+${num(st.income)}` : ''}</span>
@@ -105,8 +105,8 @@ export function MonthCalendar({ month, day, today, summary, onPick, variant = 'm
       </div>
       <p className="note">
         {pc
-          ? '白は支払い済み、グレーは予定(固定費)、青は収入です。日付を選ぶと右に内訳が出て、入力の日付もその日になります。'
-          : '白い金額は支払い済み、グレーは支払い予定です。'}
+          ? '濃い色は支払い済み、薄い色は予定(固定費)、青は収入です。日付を選ぶと右に内訳が出て、入力の日付もその日になります。'
+          : '濃い色の金額は支払い済み、薄い色は支払い予定です。'}
       </p>
     </div>
   )
@@ -164,7 +164,7 @@ export function DayDetail({ month, day, transactions, schedule, loading, onEditT
               固定費・{r.status === 'planned' ? '支払い予定' : '未記録'}・{PAY_LABELS[r.payment_method]}
             </span>
           </span>
-          <span className="row-amount" style={{ color: r.status === 'planned' ? MUTED : '#f2f3f5' }}>
+          <span className="row-amount" style={{ color: r.status === 'planned' ? MUTED : 'var(--text)' }}>
             {r.is_estimated ? '約' : ''}
             {yen(r.amount)}
           </span>
